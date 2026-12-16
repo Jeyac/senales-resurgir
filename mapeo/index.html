@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapeo de actores RESURGIR</title>
+<meta name="claude:search" content="Herramienta colaborativa para el mapeo de actores de un proyecto con tres componentes: reducción de riesgo de desastres, medios de vida y gobernanza. Cada equipo arrastra tarjetas de actores entre cuadrantes de cuatro matrices (influencia y potencial, poder e interés, influencia e interés, poder y postura) para su componente, y una vista general muestra dónde coinciden y dónde difieren. Tablero en vivo que avisa quién movió cada tarjeta, con fichas, notas del equipo, tabla exportable y guía de facilitación, parecido a una matriz de stakeholders en una pizarra digital.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5f9,#0d1522);--card:light-dark(#ffffff,#152132);--soft:light-dark(#f5f7fb,#111c2c);
+--ink:light-dark(#14213a,#e6edf7);--mute:light-dark(#5b6b82,#9eabc1);--line:light-dark(#dde4ee,#26344a);
+--pri:light-dark(#0070d6,#5db4f5);--priInk:light-dark(#ffffff,#0d1522);--head:light-dark(#00489c,#cfe3ff);--navy:#00489c;
+--sky:light-dark(#0084e4,#5db4f5);--green:light-dark(#54b40c,#8fdc4a);--orange:light-dark(#fc8400,#ffa040);--yellow:light-dark(#fcb400,#ffcc4d);
+--acc:light-dark(#fc8400,#ffa040);--amb:light-dark(#c98f00,#fcb400);--red:light-dark(#c62828,#ef6b6b);
+--g-bg:light-dark(#eef8e4,#1b3214);--g-bd:light-dark(#c6e8a6,#2f5a1c);--g-tx:light-dark(#3a7f06,#9be05a);
+--y-bg:light-dark(#fff6dc,#33290f);--y-bd:light-dark(#f7dc98,#5a4719);--y-tx:light-dark(#8a5a00,#fcc24d);
+--r-bg:light-dark(#fff0e3,#3a2314);--r-bd:light-dark(#f9ccaa,#6a3a1c);--r-tx:light-dark(#b85a00,#ffb070);
+--b-bg:light-dark(#e9f3fd,#122c48);--b-bd:light-dark(#c3dcf6,#234a74);--b-tx:light-dark(#0b5fb5,#8ec6f7);
+--n-bg:light-dark(#f1f3f6,#1b2533);--n-bd:light-dark(#dde2e8,#2d3a4c);--n-tx:light-dark(#4b5568,#b5c0cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.in{max-width:1400px;margin:0 auto;padding:0 max(16px,2.5vw)}
+header{background:var(--card);border-top:5px solid var(--navy);border-bottom:1px solid var(--line);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:linear-gradient(90deg,#00489c 0 25%,#0084e4 25% 50%,#54b40c 50% 75%,#fc8400 75% 100%)}
+.hd{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-top:12px;padding-bottom:6px}
+.logo{display:inline-flex;background:#fff;border-radius:10px;padding:4px 8px;flex:none}
+.menu-link{flex:none;text-decoration:none;color:var(--pri);font-weight:700;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.menu-link:hover{background:var(--b-bg)}
+.logo img{display:block;height:46px;width:auto}
+.tt{flex:1 1 260px}
+h1{font-size:22px;line-height:1.15;margin:0;color:var(--head);font-weight:700}
+.sub{margin:2px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.live i{width:9px;height:9px;border-radius:50%;background:#9aa8bf}
+.live.on i{background:#54b40c}.live.warn i{background:#fcb400}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 12px 11px;border-bottom:3px solid transparent;font-weight:600;font-size:16px}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--pri);border-color:var(--pri)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 0 14px}
+.bar select,.bar input[type=search]{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px;font-size:16px}
+.bar select{font-weight:600;cursor:pointer}
+#comp{flex:0 1 300px}
+#q{flex:1 1 200px;max-width:300px}
+#flt{flex:0 1 220px}
+.btn{height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--priInk)}
+.btn.del{color:var(--red);border-color:light-dark(#efb7b7,#6b2a2a)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:16px 24px;margin-bottom:16px;color:var(--ink);font-size:16px}
+.stats>span{display:inline-flex;align-items:baseline;gap:8px}
+.stats b{font-size:28px;font-weight:700;color:var(--head);line-height:1}
+.stats .pri b,.stats .pri{color:var(--acc)}
+.stats .dis b,.stats .dis{color:var(--amb)}
+.stats .dif b,.stats .dif{color:var(--red)}
+.stats .prog{flex:1 1 220px;display:grid;gap:6px;font-size:15px;color:var(--mute)}
+.prog i{display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i s{display:block;height:100%;background:var(--pri)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;padding-bottom:40px}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.board{padding:20px 24px 24px}
+.mhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.mtitle{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin:0;line-height:1.15;color:var(--head);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{color:var(--mute);font-size:15px}
+.mdesc{margin:6px 0 4px;color:var(--mute);max-width:90ch;font-size:15px}
+.ctag{font-size:13px;color:#fff;border-radius:6px;padding:3px 9px;font-weight:700;line-height:1.3}
+.legend{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.xl{text-align:center;font-weight:600;color:var(--mute);font-size:14px;margin:0 0 6px}
+.grid{display:grid;gap:12px}
+.corner{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--head);font-size:15px}
+.colh{border-radius:10px;text-align:center;font-weight:700;padding:10px 8px;font-size:16px;background:var(--b-bg);color:var(--head)}
+.colh.t-green{background:var(--g-bg);color:var(--g-tx)}.colh.t-yellow{background:var(--y-bg);color:var(--y-tx)}.colh.t-rose{background:var(--r-bg);color:var(--r-tx)}
+.rowh{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:var(--head);font-size:15px}
+.cell{border-radius:12px;border:1px solid;padding:12px 14px 14px;min-height:200px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .12s}
+.g3 .cell{min-height:160px}
+.cell.over{box-shadow:0 0 0 3px var(--pri)}
+.t-green{background:var(--g-bg);border-color:var(--g-bd);--tx:var(--g-tx)}
+.t-yellow{background:var(--y-bg);border-color:var(--y-bd);--tx:var(--y-tx)}
+.t-rose{background:var(--r-bg);border-color:var(--r-bd);--tx:var(--r-tx)}
+.t-blue{background:var(--b-bg);border-color:var(--b-bd);--tx:var(--b-tx)}
+.t-grey{background:var(--n-bg);border-color:var(--n-bd);--tx:var(--n-tx)}
+.ch{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ch b{color:var(--tx);font-size:16px;line-height:1.25;font-weight:700}
+.ct{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:8px;background:var(--card);color:var(--tx);font-weight:700;font-size:15px;display:inline-grid;place-items:center}
+.cd{margin:0;color:var(--tx);opacity:.85;font-size:14px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1}
+.chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:38px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;font-weight:600;line-height:1.25;text-align:start;box-shadow:0 1px 2px rgba(15,47,92,.06)}
+.chip .hn{color:light-dark(#9aa6b8,#6d7b90);width:10px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 2px) 0 0/5px 5.33px}
+@media(max-width:1300px){.g3 .cd{display:none}}
+@media(pointer:fine){.edit .chip{cursor:grab}}
+.chip:hover{border-color:var(--pri)}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+.chip em{font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--amb);border-radius:99px;width:18px;height:18px;display:inline-grid;place-items:center;flex:none}
+.chip em.df{background:var(--red)}
+.chip small{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:0 6px;font-weight:500}
+.cb{font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:1px 5px;letter-spacing:.02em}
+.chip.disc{border:2px dashed var(--amb)}
+.chip.dif{border:2px solid var(--red)}
+.chip.dim{opacity:.28}
+.chip.hit{box-shadow:0 0 0 3px var(--pri)}
+.chip.lift{opacity:.35}
+.chip.flash{border:2px solid #0084e4;box-shadow:0 0 0 4px rgba(0,132,228,.28);animation:pulse 1.1s ease-in-out 4}
+.chip .by{font-size:12px;font-weight:600;color:#fff;background:#0084e4;border-radius:99px;padding:1px 8px;white-space:nowrap}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(0,132,228,0);transform:scale(1.04)}}
+.ghost{position:fixed;pointer-events:none;z-index:60;transform:translate(-50%,-60%) rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+.tray{padding:20px;display:flex;flex-direction:column;gap:10px;position:sticky;top:12px;max-height:calc(100vh - 24px)}
+@media(max-width:1000px){.tray{position:static;max-height:none}}
+.tray .th{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tray h3{margin:0;font-size:20px;color:var(--head)}
+.tray .th span{background:var(--b-bg);color:var(--head);font-weight:700;border-radius:8px;padding:2px 10px;font-size:18px}
+.tray p{margin:0;font-size:15px;color:var(--mute)}
+.tray .chips{flex-direction:column;flex-wrap:nowrap;overflow-y:auto;min-height:80px;padding:2px 4px 2px 2px}
+@media(max-width:1000px){.tray .chips{max-height:50vh}}
+.tray .chip{width:100%;min-height:50px;padding:10px 12px;flex:none}
+.tray select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:15px;width:100%}
+.tray.drop.over{box-shadow:0 0 0 3px var(--pri)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;color:var(--mute)}
+.scrim{position:fixed;inset:0;background:rgba(5,12,25,.42);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);z-index:41;overflow-y:auto;box-shadow:-12px 0 32px rgba(0,0,0,.22);padding:0 0 40px}
+.dh{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);border-top:5px solid var(--navy);padding:14px 20px;display:flex;gap:12px;align-items:flex-start;z-index:1}
+.dh h2{margin:0;font-size:22px;line-height:1.2;flex:1;color:var(--head)}
+.dh .ctag{display:inline-block;margin-bottom:6px}
+.sv{display:block;font-size:13px;color:var(--mute);min-height:18px;margin-top:4px}
+.x{background:var(--soft);border:1px solid var(--line);color:var(--ink);width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:22px;flex:none}
+.db{padding:16px 20px;display:grid;gap:14px}
+.db label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.db input:not([type=checkbox]),.db select,.db textarea{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;font-size:16px;font-weight:400;color:var(--ink);width:100%}
+.db select{height:44px;padding:0 10px}
+.db textarea{min-height:84px;resize:vertical;line-height:1.45}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.checks{display:flex;flex-wrap:wrap;gap:6px 20px}
+.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:15px;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--pri)}
+.sec{font-size:15px;font-weight:700;color:var(--head);margin:8px 0 -4px;padding-top:12px;border-top:1px solid var(--line)}
+.other{font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+.other div{margin:2px 0}
+.kiss{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--kc,var(--navy));border-radius:10px;padding:12px 14px;display:grid;gap:6px;font-size:15px}
+.kiss p{margin:0}
+.kiss dt{font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.kiss dl{margin:0;display:grid;gap:2px}
+.kiss dd{margin:0 0 4px}
+.kiss .row{justify-content:flex-start;margin-top:4px}
+.meta{font-size:13px;color:var(--mute);margin:0}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th{background:var(--soft);color:var(--ink);position:static;padding:8px}
+.cmp td{padding:8px;border-bottom:1px solid var(--line)}
+.cmp tr.dif td{background:var(--r-bg)}
+.cmp tr.dif td:first-child::after{content:" ≠";color:var(--red);font-weight:700}
+.nl{display:grid;gap:8px}
+.ni{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.ni div{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.ni button{margin-left:auto;background:none;border:0;color:var(--mute);cursor:pointer;min-height:32px;padding:0 6px;font-size:13px;text-decoration:underline}
+.ni p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;background:var(--b-bg);color:var(--head);font-weight:700;padding:11px 10px;position:sticky;top:0}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+td.nx{min-width:260px}
+td.pl{min-width:190px;font-size:13px}
+.tw{max-height:72vh;overflow:auto;margin-bottom:40px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:20px 0 48px}
+@media(max-width:860px){.guide{grid-template-columns:minmax(0,1fr)}}
+.guide section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.guide h2{margin:0 0 8px;font-size:20px;line-height:1.2;color:var(--head)}
+.guide p,.guide li{max-width:70ch}
+.guide ol,.guide ul{padding-left:20px;margin:8px 0}
+.guide li{margin:4px 0}
+.steps{display:grid;gap:6px;margin-top:8px}
+.steps div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.steps b{color:var(--pri);font-size:15px}
+.wide{grid-column:1/-1}
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,12,25,.5)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:20px;color:var(--head)}
+dialog label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+dialog .checks label{display:flex}
+dialog select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px;font-weight:400;color:var(--ink)}
+dialog input:not([type=checkbox]){border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;font-size:16px;color:var(--ink)}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#00489c;color:#fff;padding:12px 18px;border-radius:10px;z-index:80;font-size:15px;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+[hidden]{display:none!important}
+/* ---------- acceso con clave ---------- */
+body.locked>:not(#gate){display:none!important}
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 10%,rgba(0,132,228,.22),transparent 45%),radial-gradient(circle at 85% 90%,rgba(84,180,12,.22),transparent 45%),radial-gradient(circle at 80% 10%,rgba(252,132,0,.18),transparent 40%),var(--bg)}
+#gate .gcard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-top:6px solid var(--navy);border-radius:18px;padding:28px 26px 24px;box-shadow:0 20px 60px rgba(0,72,156,.18);display:grid;gap:14px;text-align:center}
+#gate .glogo{display:inline-flex;justify-content:center;background:#fff;border-radius:12px;padding:10px 14px;margin:0 auto}
+#gate .glogo img{display:block;height:64px;width:auto}
+#gate h2{margin:4px 0 0;font-size:22px;color:var(--head)}
+#gate p{margin:0;color:var(--mute);font-size:15px}
+#gate .gfield{display:flex;gap:8px;text-align:start}
+#gate input{flex:1;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 14px;font-size:17px;letter-spacing:.08em}
+#gate input.bad{border-color:var(--red);animation:shake .3s}
+#gate .eye{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px}
+#gate .btn.pri{width:100%;height:50px;font-size:16px;background:linear-gradient(90deg,#00489c,#0084e4);border:0}
+#gate .gerr{min-height:20px;font-size:14px;color:var(--red);font-weight:600}
+#gate .gfoot{font-size:12px;color:var(--mute)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:600px){.board{padding:16px 12px}.cell{min-height:140px;padding:10px 8px}.ch b{font-size:15px}.cd{display:none}.grid{gap:6px}.rowh,.corner{font-size:13px}.colh{font-size:14px;padding:8px 4px}table{font-size:13px}#comp,#q,#flt{flex:1 1 100%;max-width:none}.stats{padding:14px 16px;gap:8px 18px}.stats b{font-size:24px}.logo img{height:38px}.sub{display:none}.tt{flex:1 1 140px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="locked">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <form class="gcard" id="gateForm" autocomplete="off">
+  <span class="glogo"><img src="../logo-resurgir.png" alt="RESURGIR"></span>
+  <h2 id="gateTitle">Mapeo de actores</h2>
+  <p>Esta herramienta es de uso interno del equipo. Escribe la clave del equipo (la misma del sistema de señales de cambio) o <a href="../">vuelve al menú</a>.</p>
+  <div class="gfield">
+   <input type="password" id="gateKey" placeholder="Clave de acceso" aria-label="Clave de acceso" required autofocus>
+   <button type="button" class="eye" id="gateEye" aria-label="Mostrar u ocultar la clave" title="Mostrar u ocultar">👁</button>
+  </div>
+  <div class="gerr" id="gateErr" aria-live="polite"></div>
+  <button class="btn pri" type="submit">Entrar</button>
+  <div class="gfoot">Proyecto RESURGIR · Chiquimula</div>
+ </form>
+</div>
+<header>
+ <div class="in hd">
+  <a class="menu-link" href="../" title="Volver al menú del sistema">‹ Menú</a>
+  <span class="logo"><img src="../logo-resurgir.png" alt="RESURGIR" width="156" height="46"></span>
+  <div class="tt">
+   <h1>Mapeo de actores</h1>
+   <p class="sub">Cada componente ubica a sus actores; la vista general muestra dónde coinciden y dónde no. Los cambios se guardan solos y el equipo los ve en vivo.</p>
+  </div>
+  <span class="live" id="live"><i></i><span>Conectando…</span></span>
+ </div>
+ <div class="in"><nav id="tabs" aria-label="Vistas"></nav></div>
+</header>
+
+<main class="in" id="main">
+ <div class="bar" id="bar">
+  <select id="comp" aria-label="Componente"></select>
+  <input type="search" id="q" placeholder="Buscar actor…" aria-label="Buscar actor, tipo o municipio">
+  <select id="flt" aria-label="Filtrar actores"></select>
+  <span class="sp"></span>
+  <button class="btn" id="undo" type="button" disabled title="Deshacer el último movimiento (Ctrl+Z)">↶ Deshacer</button>
+  <button class="btn" id="copy" type="button">Copiar tabla</button>
+  <button class="btn" id="exp" type="button">↓ Exportar CSV</button>
+  <button class="btn pri" id="add" type="button">+ Agregar actor</button>
+ </div>
+ <div id="view"></div>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Ficha del actor"></aside>
+
+<dialog id="dlgAdd">
+ <form id="fAdd">
+  <h2>Agregar actor</h2>
+  <label>Actor (nombre corto)<input id="aN" required maxlength="120" autocomplete="off"></label>
+  <label>Tipo de actor<select id="aT"></select></label>
+  <label id="aTo" hidden>Escribe el tipo de actor<input id="aTx" maxlength="80" autocomplete="off"></label>
+  <div><div style="font-size:14px;font-weight:600;color:var(--mute)">Participa en</div><div class="checks" id="aCs"></div></div>
+  <div class="row"><button class="btn" type="button" id="aX">Cancelar</button><button class="btn pri" type="submit">Agregar</button></div>
+ </form>
+</dialog>
+<dialog id="dlgDel">
+ <form id="fDel">
+  <h2>¿Eliminar este actor?</h2>
+  <p id="delTxt" style="margin:0"></p>
+  <div class="row"><button class="btn" type="button" id="dX">Cancelar</button><button class="btn del" type="submit">Eliminar</button></div>
+ </form>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<template id="guideTpl">
+<div class="guide">
+ <section class="wide">
+  <h2>Para qué sirve este ejercicio</h2>
+  <p>El mapeo responde a una pregunta: <strong>¿de quién depende que los cambios de RESURGIR continúen en Chiquimula cuando termine el proyecto, y qué hacemos con cada uno?</strong> Cada actor prioritario debe salir con un cuadrante, la evidencia que lo justifica, una estrategia y un siguiente paso con fecha para la hoja de ruta.</p>
+  <p>Las cuatro matrices miran a los mismos actores desde ángulos distintos. La de <strong>Influencia × Potencial</strong> es la base; las otras sirven para contrastar y para revelar a quién le falta interés o quién está en contra.</p>
+ </section>
+ <section class="wide">
+  <h2>Primero por componente, después en conjunto</h2>
+  <p>Un mismo actor puede pesar distinto según el componente: MAGA es periférico para la RRD y puede ser clave para Medios de Vida. Por eso cada componente califica a sus actores por separado y la <strong>vista general</strong> los junta.</p>
+  <ol>
+   <li><strong>Sesión por componente</strong> (RRD, Medios de Vida, Gobernanza): todos los actores empiezan <em>sin ubicar</em> en los tres componentes. Cada equipo entra al suyo, saca con «Este actor no aplica» a los que no le corresponden, ubica a los demás en las matrices y escribe razón y siguiente paso. Los equipos pueden trabajar al mismo tiempo sin pisarse.</li>
+   <li>La ficha de cada actor muestra la <strong>propuesta</strong> que sale del KISS del componente (OE2 para RRD, OE3 para Medios de Vida, OE1 para Gobernanza): cuadrante sugerido, por qué, siguiente paso y acciones del plan. Úsenla para contrastar después de discutir, no para saltarse la discusión; «Usar esta propuesta» la copia a la ficha.</li>
+   <li><strong>Sesión conjunta</strong> en la vista General: cada tarjeta lleva la etiqueta del componente que la ubicó ahí. Las que tienen el borde rojo y el signo <strong>≠</strong> están en cuadrantes distintos según el componente; activen «Solo con diferencias» y discútanlas una por una.</li>
+   <li>Para los actores compartidos, escriban en su ficha la <strong>estrategia consolidada</strong>: una sola relación con el actor, aunque varios componentes trabajen con él.</li>
+  </ol>
+ </section>
+ <section>
+  <h2>Antes de la sesión</h2>
+  <ul>
+   <li>Comparte esta página con el equipo como <strong>Colaborador</strong> (así pueden mover tarjetas y escribir notas; como Lector solo ven).</li>
+   <li>Acuerda la <strong>pregunta focal</strong> y la matriz o matrices que se usarán.</li>
+   <li>Pide que cada quien revise la lista de su componente y agregue a los actores que faltan.</li>
+   <li>Nombra una persona que <strong>facilita</strong> (cuida el tiempo y los criterios) y otra que <strong>relata</strong> (escribe la razón de cada ubicación en la ficha).</li>
+  </ul>
+ </section>
+ <section>
+  <h2>Agenda sugerida por componente (2 horas)</h2>
+  <div class="steps">
+   <div><b>10 min</b><span>Encuadre: objetivo, pregunta focal y criterios de cada eje (ver abajo).</span></div>
+   <div><b>15 min</b><span>Lista de actores: agregar faltantes, unir duplicados, separar instituciones en la unidad que realmente decide.</span></div>
+   <div><b>40 min</b><span>Ubicar: quien conoce al actor propone; el grupo pide evidencia. Si no hay acuerdo en 2 minutos, se marca <em>Para discutir</em> y se sigue.</span></div>
+   <div><b>15 min</b><span>Revisar el mapa completo: ¿quién falta?, ¿hay cuadrantes vacíos?, ¿alguien está en contra y no lo nombramos?</span></div>
+   <div><b>30 min</b><span>Prioritarios: marcar los actores clave y escribir estrategia y siguiente paso (qué, quién, cuándo).</span></div>
+   <div><b>10 min</b><span>Cierre: resolver lo marcado para discutir, exportar la tabla y asignar responsables.</span></div>
+  </div>
+ </section>
+ <section>
+  <h2>Criterios para ubicar</h2>
+  <ul>
+   <li><strong>Influencia / poder alto:</strong> decide o condiciona decisiones y recursos (aprueba, financia, acredita, firma). <strong>Bajo:</strong> participa sin incidir en la decisión.</li>
+   <li><strong>Potencial de adopción y sostenibilidad alto:</strong> tiene mandato, capacidad y presupuesto propios, o ya aplica la práctica. <strong>Bajo:</strong> depende del proyecto para continuar.</li>
+   <li><strong>Interés alto:</strong> el objetivo toca su mandato o su vida; asiste, pregunta, pone recursos. <strong>Bajo:</strong> no lo considera asunto suyo.</li>
+   <li><strong>Postura:</strong> a favor (apoya activamente), indiferente (ni apoya ni bloquea), en contra (bloquea, compite o tiene intereses opuestos).</li>
+   <li>Si un actor queda en <strong>medio</strong>, decide hacia dónde se inclina con evidencia y escribe la razón en la ficha.</li>
+  </ul>
+ </section>
+ <section>
+  <h2>Preguntas para el grupo</h2>
+  <ul>
+   <li>¿Qué decisión concreta puede tomar este actor que afecte a nuestro componente? ¿Cuándo la tomó por última vez?</li>
+   <li>Si el proyecto se retira mañana, ¿este actor sigue haciendo lo que hace? ¿Con qué presupuesto?</li>
+   <li>¿Qué evidencia tenemos: actas, acuerdos, presupuesto, asistencia, datos del tablero?</li>
+   <li>¿A quién escucha este actor? ¿Quién podría convencerlo?</li>
+   <li>¿Estamos ubicando a la institución o a la persona? Si cambia la persona, ¿cambia la ubicación?</li>
+  </ul>
+ </section>
+ <section>
+  <h2>Errores frecuentes</h2>
+  <ul>
+   <li>Confundir <strong>visibilidad</strong> (aparece en muchas actividades) con <strong>influencia</strong> (decide).</li>
+   <li>Dejar a todos en «alto» por cortesía: un mapa sin contraste no orienta la estrategia.</li>
+   <li>Olvidar a quienes están <strong>en contra</strong> o son indiferentes: son los que más riesgo traen.</li>
+   <li>No escribir la razón: en seis meses nadie recordará por qué se ubicó así.</li>
+   <li>Tratar el mapa como foto fija: revísenlo cada semestre o cuando cambien autoridades.</li>
+  </ul>
+ </section>
+ <section>
+  <h2>Cómo usar la herramienta</h2>
+  <ul>
+   <li>Elige el <strong>componente</strong> arriba del tablero. En un componente se ven solo sus actores; con «Incluir actor en este componente…», en la bandeja, sumas a uno que ya existe.</li>
+   <li><strong>Arrastra</strong> una tarjeta a otro cuadrante (con mouse). En celular o tableta, toca la tarjeta y elige el cuadrante en la ficha.</li>
+   <li><strong>Toca o haz clic</strong> en una tarjeta para abrir su ficha: ubicación, razón, siguiente paso, lo que dijeron los otros componentes y las notas del equipo.</li>
+   <li>En la <strong>vista General</strong> no se mueven tarjetas: se comparan. Para cambiar una ubicación, entra al componente.</li>
+   <li><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc)"></span> marca un actor prioritario; el borde punteado ámbar y el «?» lo marcan para discutir; el borde rojo y el «≠» señalan diferencias entre componentes; el número indica cuántas notas tiene.</li>
+   <li>Cuando otra persona mueve una tarjeta, esta <strong>parpadea en azul con su nombre</strong> unos segundos; si el cambio fue en otra vista, aparece un aviso abajo.</li>
+   <li><strong>No hay botón de guardar: todo se guarda solo.</strong> Los movimientos y las casillas, al instante; los textos, un segundo después de dejar de escribir. Arriba de la ficha verás «Guardando…» y luego «Guardado ✓». Las notas del equipo son la excepción: se guardan con «Agregar nota».</li>
+   <li><strong>Deshacer</strong> revierte tus últimos movimientos. <strong>Exportar CSV</strong> descarga la tabla completa para Excel; <strong>Copiar tabla</strong> la deja lista para pegar.</li>
+  </ul>
+ </section>
+</div>
+</template>
+
+<script>
+/* ---------- acceso con clave ---------- */
+(function(){
+ /* Misma clave y misma sesión que el Asistente de señales de cambio: se comparte entre las secciones del sistema. */
+ const HASH='d8ef1721bbab789b380e0aa64bfbca3d8c07094b1faa7389a5abc2a7894c3089';
+ const KEY='senales-clave';
+ const form=document.getElementById('gateForm'),inp=document.getElementById('gateKey'),err=document.getElementById('gateErr'),eye=document.getElementById('gateEye');
+ async function sha256(t){
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+   const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  return null}
+ function unlock(){document.body.classList.remove('locked');const g=document.getElementById('gate');if(g)g.remove();document.dispatchEvent(new Event('resurgir:unlocked'))}
+ (async()=>{try{const k0=sessionStorage.getItem(KEY);if(k0&&(await sha256(k0))===HASH)unlock()}catch{}})();
+ eye.addEventListener('click',()=>{inp.type=inp.type==='password'?'text':'password';inp.focus()});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();err.textContent='';
+  const v=inp.value;if(!v)return;
+  const h=await sha256(v);
+  if(h===null){err.textContent='Abre esta página desde https:// o localhost para poder validar la clave.';return}
+  if(h===HASH){try{sessionStorage.setItem(KEY,v)}catch{}unlock()}
+  else{inp.classList.add('bad');err.textContent='Clave incorrecta. Inténtalo de nuevo.';inp.select();setTimeout(()=>inp.classList.remove('bad'),400)}});
+ setTimeout(()=>inp.focus(),50);
+})();
+</script>
+<script>
+{
+const COMPS=[
+ {id:'rrd',n:'Reducción de Riesgo de Desastres',s:'RRD',col:'#e06f00',m:'reducción de riesgo',src:'el Excel de actores y el Plan KISS OE2 (RRD)'},
+ {id:'mv',n:'Medios de Vida Resilientes',s:'MV',col:'#3f8f06',m:'medios de vida',src:'el Plan KISS OE3 (Medios de Vida)'},
+ {id:'gob',n:'Gobernanza',s:'GOB',col:'#0070d6',m:'gobernanza',src:'el Plan KISS OE1 (Gobernanza)'}];
+const CC=Object.fromEntries(COMPS.map(c=>[c.id,c]));
+const MX=[
+ {id:'influencia-potencial',k:'p1',tab:'Influencia × Potencial',sh:'I×P',title:'Influencia × Potencial de adopción y sostenibilidad',
+  desc:'Matriz base: cruza quién decide con quién puede sostener el cambio sin el proyecto.',
+  xl:'Potencial de adopción y sostenibilidad',cols:['Potencial bajo','Potencial alto'],yl:'Influencia',rows:['Alta','Baja'],
+  cells:[
+   {id:'incidir',n:'Incidir',d:'Influir en su decisión: abogacía y evidencia ante quien decide.',t:'yellow'},
+   {id:'formalizar',n:'Formalizar',d:'Convenios, actas, inclusión en planes y presupuestos.',t:'green'},
+   {id:'monitorear',n:'Monitorear',d:'Seguimiento periódico, sin esfuerzo adicional por ahora.',t:'grey'},
+   {id:'fortalecer',n:'Fortalecer y conectar',d:'Capacidades y vínculo con actores de alta influencia.',t:'blue'}]},
+ {id:'poder-interes',k:'p2',tab:'Poder × Interés',sh:'P×I',title:'Matriz de poder vs. interés',
+  desc:'Define cómo gestionar la relación con cada actor según su poder y su interés en el objetivo.',
+  xl:'Interés',cols:['Interés bajo','Interés alto'],yl:'Poder',rows:['Alto','Bajo'],
+  cells:[
+   {id:'satisfechos',n:'Mantener satisfechos / Incidir',s:'Influyentes pasivos o bloqueadores potenciales',d:'Sensibilizarlos para lograr su respaldo político o presupuestario.',t:'yellow'},
+   {id:'cerca',n:'Gestionar de cerca',s:'Actores clave / jugadores principales',d:'Involucrarlos en la toma de decisiones y la gobernanza directa.',t:'green'},
+   {id:'monitorear',n:'Monitorear',s:'Actores periféricos',d:'Seguimiento mínimo sin invertir demasiados recursos.',t:'grey'},
+   {id:'informados',n:'Mantener informados y empoderar',s:'Población afectada o aliados operativos',d:'Fortalecer sus capacidades para que tengan voz y voto.',t:'blue'}]},
+ {id:'influencia-interes',k:'p3',tab:'Influencia × Interés',sh:'I×I',title:'Grado de interés versus nivel de influencia',
+  desc:'Muestra a quién hay que despertarle interés y a quién conectar con quienes deciden.',
+  xl:'Nivel de interés',cols:['Escaso interés','Mucho interés'],yl:'Influencia',rows:['Mucha','Escasa'],
+  cells:[
+   {id:'mi-ei',n:'Mucha influencia y escaso interés',d:'Despertar su interés: mostrar cómo el objetivo toca su mandato.',t:'yellow'},
+   {id:'mi-mi',n:'Mucha influencia y mucho interés',d:'Actores clave: involucrarlos y decidir con ellos.',t:'green'},
+   {id:'ei-ei',n:'Escasa influencia y escaso interés',d:'Información general; revisar más adelante.',t:'grey'},
+   {id:'ei-mi',n:'Escasa influencia y mucho interés',d:'Mantener informados y conectarlos con quien decide.',t:'blue'}]},
+ {id:'poder-postura',k:'p4',tab:'Poder × Postura',sh:'P×Po',title:'Nivel de poder vs. interés en el objetivo',
+  desc:'Distingue aliados, indiferentes y opositores según su poder. Útil para anticipar riesgos.',
+  xl:'Interés en el objetivo',cols:['A favor','Indiferente','En contra'],ct:['green','yellow','rose'],yl:'Poder',rows:['Alto','Medio','Bajo'],cells:[]}
+];
+{
+ const R=[['alto','Poder alto'],['medio','Poder medio'],['bajo','Poder bajo']],C=[['favor','a favor','green'],['indif','indiferente','yellow'],['contra','en contra','rose']];
+ const D={'alto-favor':'Aliados estratégicos: comprometerlos y darles protagonismo.','alto-indif':'Persuadir: mostrar beneficios y convertirlos en aliados.','alto-contra':'Gestionar el riesgo: dialogar, negociar y atender objeciones.','medio-favor':'Movilizarlos como aliados y voceros.','medio-indif':'Informar y sensibilizar.','medio-contra':'Entender sus razones y evitar que escalen.','bajo-favor':'Fortalecer sus capacidades y darles voz.','bajo-indif':'Mantener informados.','bajo-contra':'Monitorear.'};
+ const H={'alto-favor':'Involucrar en decisiones','alto-indif':'Explorar beneficios comunes','alto-contra':'Negociar y atender objeciones','medio-favor':'Movilizar como voceros','medio-indif':'Informar y sensibilizar','medio-contra':'Entender sus razones','bajo-favor':'Fortalecer su participación','bajo-indif':'Mantener informados','bajo-contra':'Monitorear cambios'};
+ for(const [r,rn] of R)for(const [c,cn,t] of C)MX[3].cells.push({id:r+'-'+c,n:rn+' · '+cn,h:H[r+'-'+c],s:rn+' · '+cn,d:D[r+'-'+c],t});
+}
+const VIEWS=[...MX.map(m=>[m.id,m.tab]),['tabla','Tabla'],['guia','Guía de facilitación']];
+const ROLES=['Decisor o normativo','Técnico o implementador','Aliado de recursos','Comunitario o de base','Conocimiento (academia)'];
+const NIVELES=['Comunitario','Municipal','Departamental','Nacional','Regional','Internacional'];
+const TIPOS=['Gobierno central','Gobierno departamental','Gobierno municipal','Sistema CONRED','Espacio de coordinación','Organización comunitaria','Cooperación y ONG','Sector privado','Academia','Organismo regional','Otro'];
+function tipoList(){const s=new Set(TIPOS);actors.forEach(a=>a.tipo&&s.add(a.tipo));return [...s].sort((x,y)=>x.localeCompare(y,'es'))}
+const tipoOpts=(first='—')=>opt('',first)+tipoList().map(t=>opt(t,t)).join('')+opt('__new','Escribir otro tipo…');
+const PF=['p1','p2','p3','p4','pri','d','razon','next'];
+const K=(c,f)=>c==='rrd'?f:c+'_'+f;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const actors=new Map();let notes=[];
+let db=null,user=null,uid=null,canWrite=true,loaded=false,state='wait';
+let comp='rrd',view=MX[0].id,cur=null,dcomp='rrd';const undo=[];const names={};const pend=new Set();const queue={};const flash={};
+const F={q:'',p:false,d:false,x:false};
+const G=()=>comp==='general';
+
+function member(a,c){
+ if(Array.isArray(a.cs))return a.cs.includes(c);
+ if(String(a.comp||'').toLowerCase().includes(CC[c].m))return true;
+ return PF.some(f=>{const v=a[K(c,f)];return v!==null&&v!==undefined&&v!==false&&v!==''})}
+const members=a=>COMPS.filter(c=>member(a,c.id)).map(c=>c.id);
+const kp=(a,c)=>{const k=a.kiss&&a.kiss[c];return k&&(k.p1||k.razon||k.next||k.orig)?k:null};
+const cellOf=(m,id)=>m.cells.find(c=>c.id===id);
+function diffIn(a,m){return new Set(members(a).map(c=>a[K(c,m.k)]).filter(v=>cellOf(m,v))).size>1}
+const anyDiff=a=>MX.some(m=>diffIn(a,m));
+const isPri=a=>G()?COMPS.some(c=>member(a,c.id)&&a[K(c.id,'pri')])||!!a.g_pri:!!a[K(comp,'pri')];
+const isDisc=a=>G()?COMPS.some(c=>member(a,c.id)&&a[K(c.id,'d')]):!!a[K(comp,'d')];
+function sorted(){return [...actors.values()].sort((a,b)=>(a.o??999)-(b.o??999)||String(a.n).localeCompare(String(b.n),'es'))}
+function match(a,dif){
+ if(F.p&&!isPri(a))return false;if(F.d&&!isDisc(a))return false;
+ if(G()&&F.x&&!(dif??anyDiff(a)))return false;
+ if(F.q){const s=[a.n,a.full,a.tipo,a.muni,a.rol].join(' ').toLowerCase();if(!s.includes(F.q))return false}
+ return true}
+const nCount=id=>notes.filter(n=>n.a===id).length;
+const firstName=id=>(names[id]&&names[id]!=='alguien del equipo')?names[id].split(' ')[0]:'Alguien';
+const badge=c=>`<span class="cb" style="background:${CC[c].col}">${CC[c].s}</span>`;
+function chip(a,o={}){
+ const k=nCount(a.id);const fl=flash[a.id]&&flash[a.id].until>Date.now()?flash[a.id]:null;const d=isDisc(a);
+ return `<button type="button" class="chip${d?' disc':''}${o.dif?' dif':''}${match(a,o.dif)?(F.q?' hit':''):' dim'}${fl?' flash':''}" data-id="${esc(a.id)}">${o.hn&&canWrite&&db?'<i class="hn" aria-hidden="true"></i>':''}${isPri(a)?'<i class="dot" title="Prioritario"></i>':''}<span>${esc(a.n)}</span>${(o.b||[]).map(badge).join('')}${o.dif?'<em class="df" title="Los componentes lo ubican distinto">≠</em>':''}${d?'<em title="Para discutir">?</em>':''}${k?`<small title="${k} nota(s)">${k}</small>`:''}${fl?`<b class="by">${esc(firstName(fl.by))}</b>`:''}</button>`}
+
+function setStatus(s){state=s;const el=$('#live');const t={wait:'Conectando…',on:canWrite?'En vivo · cambios guardados':'En vivo · solo lectura',slow:'Los datos aún no llegan; puede estar desactualizado',off:'Sin conexión con el mapa compartido',err:'Se perdió la conexión con el mapa compartido'}[s];
+ el.className='live'+(s==='on'?' on':s==='slow'||s==='wait'?' warn':'');el.querySelector('span').textContent=t}
+
+const href=v=>v==='guia'?'#guia':`#${comp}-${v}`;
+function renderNav(){
+ $('#tabs').innerHTML=VIEWS.map(([id,t])=>`<a href="${href(id)}"${id===view?' aria-current="page"':''}>${t}</a>`).join('');
+ const cnt=c=>sorted().filter(a=>member(a,c)).length;
+ const cs=$('#comp');
+ if(cs!==document.activeElement){cs.innerHTML=COMPS.map(c=>`<option value="${c.id}">${c.n} (${cnt(c.id)})</option>`).join('')+`<option value="general">Vista general · todos los componentes (${actors.size})</option>`;cs.value=comp}
+ const fl=$('#flt');
+ if(fl!==document.activeElement){const o=[['','Todos los actores'],['p','Solo prioritarios'],['d','Solo para discutir']].concat(G()?[['x','Solo con diferencias']]:[]);
+  if(!G()&&F.x){F.x=false}
+  fl.innerHTML=o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');fl.value=F.p?'p':F.d?'d':F.x?'x':''}}
+
+function emptyNote(){
+ if(state==='off')return '<p class="note">Abre esta herramienta en claude.ai con tu sesión iniciada para ver y editar el mapa compartido del equipo.</p>';
+ if(state==='err')return '<p class="note">No se pudo leer el mapa compartido. Vuelve a abrir la página más tarde.</p>';
+ if(!loaded&&!actors.size)return '<p class="note">Cargando el mapa de actores…</p>';
+ return ''}
+
+function grid(m,fill){
+ const nc=m.cols.length;
+ let h=`<div class="xl">${m.xl} →</div><div class="grid${nc>2?' g3':''}" style="grid-template-columns:clamp(44px,7vw,84px) repeat(${nc},minmax(0,1fr))"><div class="corner">${m.yl}</div>${m.cols.map((c,i)=>`<div class="colh${m.ct?' t-'+m.ct[i]:''}">${c}</div>`).join('')}`;
+ m.rows.forEach((r,ri)=>{h+=`<div class="rowh">${r}</div>`;
+  for(let ci=0;ci<nc;ci++){const c=m.cells[ri*nc+ci];const f=fill(c);
+   h+=`<div class="cell t-${c.t}" data-cell="${c.id}"${c.s?` title="${c.s}"`:''}><div class="ch"><b>${c.h||c.n}</b><span class="ct" aria-label="${f.n} actores">${f.n}</span></div><p class="cd">${c.d}</p><div class="chips">${f.h}</div></div>`}});
+ return h+'</div>'}
+const LEG=`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc)"></i>Prioritario</span><span><em style="font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--amb);border-radius:99px;width:18px;height:18px;display:inline-grid;place-items:center">?</em>Para discutir</span>`;
+function head(m,stats,desc,leg,hint){
+ const tag=G()?'<span class="ctag" style="background:var(--navy)">General</span>':`<span class="ctag" style="background:${CC[comp].col}">${CC[comp].s}</span>`;
+ return `<div class="card stats">${stats}</div><div class="layout${G()?'':' edit'}"><section class="card board"><div class="mhead"><h2 class="mtitle">${tag}${m.title}</h2><span class="hint">${hint}</span></div><p class="mdesc">${desc}</p><div class="legend">${leg}</div>`}
+const stat=(n,t,c='')=>`<span${c?` class="${c}"`:''}><b>${n}</b>${t}</span>`;
+const progress=(pct)=>`<span class="prog"><span>Avance · ${pct} %</span><i><s style="width:${pct}%"></s></i></span>`;
+const trayHead=(n,p)=>`<div class="th"><h3>Sin ubicar</h3><span>${n}</span></div><p>${p}</p>`;
+
+function boardComp(m){
+ const key=K(comp,m.k),all=sorted(),list=all.filter(a=>member(a,comp));
+ const placed=list.filter(a=>cellOf(m,a[key])),un=list.filter(a=>!cellOf(m,a[key]));
+ const pct=list.length?Math.round(placed.length/list.length*100):0;
+ const desc=m.desc+' La propuesta que sale de '+CC[comp].src+' está en la ficha de cada actor.';
+ let h=head(m,stat(list.length,'Actores')+stat(placed.length,'Ubicados')+stat(un.length,'Sin ubicar')+progress(pct)+stat(list.filter(isPri).length,'★ Prioritarios','pri')+stat(list.filter(isDisc).length,'? Para discutir','dis'),desc,LEG,'Arrastra una tarjeta o ábrela para asignar su posición.');
+ const e=emptyNote();if(e&&!actors.size)return h+e+'</section></div>';
+ h+=`${grid(m,c=>{const inC=list.filter(a=>a[key]===c.id);return{n:inC.length,h:inC.map(a=>chip(a,{hn:1})).join('')}})}</section>`;
+ const out=all.filter(a=>!member(a,comp));
+ h+=`<aside class="card tray drop" data-cell="">${trayHead(un.length,un.length?'Selecciona un actor para comenzar, o arrástralo a un cuadrante.':'Todos los actores de este componente están ubicados en esta matriz.')}<div class="chips">${un.map(a=>chip(a,{hn:1})).join('')}</div>${out.length&&canWrite&&db?`<select id="incl" aria-label="Incluir actor en este componente"><option value="">Incluir actor en este componente…</option>${out.map(a=>`<option value="${esc(a.id)}">${esc(a.n)}</option>`).join('')}</select>`:''}</aside></div>`;
+ return h}
+
+function boardGen(m){
+ const info=sorted().map(a=>{const ms=members(a),pl={};ms.forEach(c=>{const v=a[K(c,m.k)];if(cellOf(m,v))(pl[v]=pl[v]||[]).push(c)});return{a,ms,pl,dif:Object.keys(pl).length>1}});
+ const un=info.filter(i=>!Object.keys(i.pl).length),dif=info.filter(i=>i.dif);
+ const pct=info.length?Math.round((info.length-un.length)/info.length*100):0;
+ let h=head(m,stat(info.length,'Actores')+stat(info.filter(i=>i.ms.length>1).length,'En 2 o más componentes')+stat(un.length,'Sin ubicar')+progress(pct)+stat(dif.length,'≠ Con diferencias','dif'),
+  'Cada tarjeta aparece donde la ubicó cada componente, con su etiqueta. Si dos componentes la ubican en cuadrantes distintos, aparece en ambos con borde rojo y ≠: son los temas para la sesión conjunta.',
+  COMPS.map(c=>`<span>${badge(c.id)}${c.n}</span>`).join('')+'<span><em style="font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--red);border-radius:99px;width:18px;height:18px;display:inline-grid;place-items:center">≠</em>Diferencia entre componentes</span>'+LEG,'Aquí se compara; para mover tarjetas, entra a un componente.');
+ const e=emptyNote();if(e&&!actors.size)return h+e+'</section></div>';
+ h+=`${grid(m,c=>{const it=info.filter(i=>i.pl[c.id]);return{n:it.length,h:it.map(i=>chip(i.a,{b:i.pl[c.id],dif:i.dif})).join('')}})}</section>`;
+ h+=`<aside class="card tray">${trayHead(un.length,un.length?'Ningún componente los ha ubicado en esta matriz.':'Todos los actores tienen al menos una ubicación.')}<div class="chips">${un.map(i=>chip(i.a,{b:i.ms})).join('')}</div></aside></div>`;
+ return h}
+
+const plList=(a,c)=>MX.map(m=>{const n=cellOf(m,a[K(c,m.k)])?.n;return n?`${m.sh}: ${n}`:''}).filter(Boolean);
+function renderTable(){
+ const e=emptyNote();if(e&&!actors.size)return e;
+ if(G()){
+  const list=sorted().filter(a=>match(a));
+  return `<div class="card stats"><span><b>${list.length}</b>actores en la vista</span><span>I×P, P×I, I×I y P×Po son las cuatro matrices · clic en una fila para abrir la ficha</span></div><div class="card tw"><table><thead><tr><th>Actor</th><th>Componentes</th>${COMPS.map(c=>`<th>${c.s}</th>`).join('')}<th>Diferencias</th><th>Estrategia consolidada</th></tr></thead><tbody>${list.map(a=>{const ms=members(a);return `<tr data-id="${esc(a.id)}"><td><strong>${esc(a.n)}</strong></td><td>${ms.map(badge).join(' ')||'—'}</td>${COMPS.map(c=>`<td class="pl">${ms.includes(c.id)?(plList(a,c.id).map(esc).join('<br>')||'Sin ubicar'):'—'}</td>`).join('')}<td>${anyDiff(a)?'<strong style="color:var(--red)">Sí</strong>':'No'}</td><td class="nx">${esc(a.g_next)}</td></tr>`}).join('')}</tbody></table></div>`}
+ const list=sorted().filter(a=>member(a,comp)&&match(a));
+ return `<div class="card stats"><span><b>${list.length}</b>actores de ${CC[comp].s} en la vista</span><span>Clic en una fila para abrir la ficha</span></div><div class="card tw"><table><thead><tr><th>Actor</th><th>Tipo</th><th>Rol</th><th>Nivel</th><th>Propuesta del KISS (I×P)</th>${MX.map(m=>`<th>${m.tab}</th>`).join('')}<th>Prioritario</th><th>Siguiente paso</th></tr></thead><tbody>${list.map(a=>`<tr data-id="${esc(a.id)}"><td><strong>${esc(a.n)}</strong>${isDisc(a)?' <em style="color:var(--amb);font-style:normal;font-weight:700">(para discutir)</em>':''}</td><td>${esc(a.tipo)}</td><td>${esc(a.rol)}</td><td>${esc(a.nivel)}</td><td>${esc(cellOf(MX[0],kp(a,comp)?.p1)?.n||'—')}</td>${MX.map(m=>`<td>${esc(cellOf(m,a[K(comp,m.k)])?.n||'—')}</td>`).join('')}<td>${isPri(a)?'Sí':'No'}</td><td class="nx">${esc(a[K(comp,'next')])}</td></tr>`).join('')}</tbody></table></div>`}
+
+function render(){
+ renderNav();
+ const m=MX.find(x=>x.id===view);const v=$('#view');
+ $('#bar').hidden=view==='guia';
+ if(m)v.innerHTML=G()?boardGen(m):boardComp(m);
+ else if(view==='tabla')v.innerHTML=renderTable();
+ else if(!v.querySelector('.guide'))v.replaceChildren($('#guideTpl').content.cloneNode(true));
+ $('#undo').disabled=!undo.length||!canWrite;
+ $('#add').disabled=!canWrite||!db;
+}
+function route(){
+ const h=location.hash.slice(1);const mm=h.match(/^(rrd|mv|gob|general)-(.+)$/);
+ if(h==='guia')view='guia';
+ else if(mm&&VIEWS.some(v=>v[0]===mm[2])&&mm[2]!=='guia'){comp=mm[1];view=mm[2]}
+ else if(VIEWS.some(v=>v[0]===h)&&h!=='guia'){comp='rrd';view=h}
+ else{comp='rrd';view=MX[0].id}
+ if(cur)closeDrawer();render()}
+
+/* ---------- writes ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4500)}
+function fail(e){if(e&&e.code==='invalid_argument'){canWrite=false;setStatus(state);render();toast('No tienes permiso para editar. Pide acceso de Colaborador a quien comparte el mapa.')}else if(e&&e.code==='quota_exceeded')toast('El mapa llegó a su límite de datos.');else toast('No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.')}
+const inflight={},okAt={},errAt={},typing={};
+function save(id,patch){
+ if(!db||!canWrite)return;
+ patch.by=uid||null;patch.at=Date.now();
+ inflight[id]=(inflight[id]||0)+1;saveUi();
+ queue[id]=(queue[id]||Promise.resolve()).then(()=>db.doc('actors/'+id).update(patch))
+  .then(()=>{okAt[id]=Date.now();errAt[id]=0},e=>{errAt[id]=Date.now();fail(e)})
+  .finally(()=>{inflight[id]--;saveUi()})}
+function setField(id,k,v,track){
+ const a=actors.get(id);if(!a)return;
+ const prev=a[k]??null;if(prev===v)return;
+ if(track){undo.push({id,k,prev});if(undo.length>50)undo.shift()}
+ a[k]=v;render();fillDrawer();save(id,{[k]:v})}
+function move(id,cell){const m=MX.find(x=>x.id===view);if(m&&!G())setField(id,K(comp,m.k),cell||null,true)}
+function doUndo(){const u=undo.pop();if(!u)return;const a=actors.get(u.id);if(!a){render();return}a[u.k]=u.prev;render();fillDrawer();save(u.id,{[u.k]:u.prev})}
+
+/* ---------- live moves by others ---------- */
+function noteMoves(s,prev){
+ if(s.metadata.hasPendingWrites||!prev.size||!s.docChanges)return;
+ const now=Date.now();const msgs=[];
+ for(const ch of s.docChanges()){
+  if(ch.type==='removed')continue;
+  const d=ch.doc.data()||{},o=prev.get(ch.doc.id);
+  if(!d.by||d.by===uid||!(d.at>now-60000))continue;
+  let hit=!o;
+  for(const c of COMPS)for(const m of MX){
+   const k=K(c.id,m.k),was=o?(o[k]??null):null,is=d[k]??null;
+   if(was===is)continue;hit=true;
+   if(!(c.id===comp&&m.id===view))msgs.push({by:d.by,n:d.n,to:cellOf(m,is)?.n||'Sin ubicar',w:`${c.s} · ${m.tab}`});
+  }
+  if(hit)flash[ch.doc.id]={by:d.by,until:now+6000};
+ }
+ const ids=Object.keys(flash).filter(i=>flash[i].until>now).map(i=>flash[i].by);
+ if(!ids.length)return;
+ resolve(ids).then(()=>{render();if(msgs.length)toast(msgs.slice(0,2).map(x=>`${firstName(x.by)} movió «${x.n}» a ${x.to} (${x.w})`).join(' · '))});
+ clearTimeout(noteMoves.t);noteMoves.t=setTimeout(()=>{for(const i in flash)if(flash[i].until<=Date.now())delete flash[i];render()},6100)}
+
+/* ---------- drag ---------- */
+let dg=null,ghost=null,over=null,suppress=false;
+$('#view').addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||e.button!==0||!canWrite||!db||G())return;
+ const c=e.target.closest('.chip');if(!c||!MX.some(m=>m.id===view))return;
+ dg={id:c.dataset.id,x:e.clientX,y:e.clientY,el:c,on:false}});
+addEventListener('pointermove',e=>{
+ if(!dg)return;
+ if(!dg.on){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<6)return;dg.on=true;ghost=dg.el.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('dim','hit','flash');document.body.appendChild(ghost);dg.el.classList.add('lift');document.body.classList.add('dragging')}
+ ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+ const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]')||null;
+ if(t!==over){over?.classList.remove('over');over=t;over?.classList.add('over')}});
+function endDrag(drop){
+ if(!dg)return;const d=dg;dg=null;if(!d.on)return;
+ suppress=true;setTimeout(()=>suppress=false,0);
+ ghost?.remove();ghost=null;document.body.classList.remove('dragging');d.el.classList.remove('lift');
+ const cell=over?over.dataset.cell:undefined;over?.classList.remove('over');over=null;
+ if(drop&&cell!==undefined)move(d.id,cell)}
+addEventListener('pointerup',()=>endDrag(true));
+addEventListener('pointercancel',()=>endDrag(false));
+$('#view').addEventListener('click',e=>{if(suppress)return;const c=e.target.closest('.chip,tr[data-id]');if(c)openDrawer(c.dataset.id)});
+$('#view').addEventListener('change',e=>{
+ if(e.target.id!=='incl'||!e.target.value)return;
+ const a=actors.get(e.target.value);if(!a)return;
+ setField(a.id,'cs',[...new Set([...members(a),comp])],false);toast(`«${a.n}» ahora es parte de ${CC[comp].s}.`)});
+
+/* ---------- drawer ---------- */
+const dr=$('#drawer'),scrim=$('#scrim');
+const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+function openDrawer(id){
+ if(!actors.has(id))return;cur=id;dcomp=comp;const g=dcomp==='general';
+ const ro=!canWrite||!db?' disabled':'';
+ const csBox=`<div class="checks">${COMPS.map(c=>`<label><input type="checkbox" data-cs="${c.id}"${ro}> ${c.s}</label>`).join('')}</div>`;
+ const datos=`<p class="sec">Datos del actor</p>
+  <label>Actor (nombre corto)<input data-f="n"${ro} maxlength="120"></label>
+  <label>Nombre completo<input data-f="full"${ro}></label>
+  <div class="two"><div style="display:grid;gap:8px"><label>Tipo de actor<select data-f="tipo"${ro}>${tipoOpts()}</select></label><label id="dTo" hidden>Escribe el tipo<input id="dTx" maxlength="80"${ro}></label></div>
+  <label>Rol<select data-f="rol"${ro}>${opt('','—')}${ROLES.map(r=>opt(r,r)).join('')}</select></label></div>
+  <div class="two"><label>Nivel<select data-f="nivel"${ro}>${opt('','—')}${NIVELES.map(r=>opt(r,r)).join('')}</select></label>
+  <label>Municipios<input data-f="muni"${ro}></label></div>
+  <label>Componente(s) según el tablero RESURGIR<input data-f="comp"${ro}></label>
+  <div><div style="font-size:14px;font-weight:600;color:var(--mute)">Participa en estos componentes del mapeo</div>${csBox}</div>
+  <label>Observaciones<textarea data-f="evid"${ro}></textarea></label>`;
+ const notesBox=`<p class="sec">Notas del equipo</p><div class="nl" id="dNotes"></div>
+  <label>Nueva nota${g?'':` (${CC[dcomp].s})`}<textarea id="nTxt" maxlength="2000"${ro} placeholder="Comentario, duda o acuerdo sobre este actor"></textarea></label>
+  <div class="row"><button class="btn del" type="button" id="dDel"${ro}>Eliminar actor</button><span class="sp"></span><button class="btn pri" type="button" id="nAdd"${ro}>Agregar nota</button></div>`;
+ const tag=g?'<span class="ctag" style="background:rgba(255,255,255,.18)">Vista general</span>':`<span class="ctag" style="background:${CC[dcomp].col}">${CC[dcomp].n}</span>`;
+ dr.innerHTML=`<div class="dh"><div style="flex:1">${tag}<h2 id="dT"></h2><span class="sv" id="dSave" role="status" aria-live="polite"></span></div><button class="x" type="button" id="dClose" aria-label="Cerrar">×</button></div><div class="db"><p class="meta" id="dMeta"></p>`+(g?
+ `<p class="sec">Comparación entre componentes</p><div id="dCmp"></div>
+  <div class="checks"><label><input type="checkbox" data-f="g_pri"${ro}> Prioritario para el proyecto</label></div>
+  <label>Estrategia consolidada (una sola relación con este actor)<textarea data-f="g_next"${ro} placeholder="Quién lleva la relación, qué se le pide y para cuándo"></textarea></label>${datos}${notesBox}`
+ :
+ `<div class="checks"><label><input type="checkbox" data-f="${K(dcomp,'pri')}"${ro}> Prioritario en ${CC[dcomp].s}</label><label><input type="checkbox" data-f="${K(dcomp,'d')}"${ro}> Para discutir</label></div>
+  <p class="sec">Propuesta a partir de ${CC[dcomp].src}</p>
+  <div class="kiss" id="dKiss" style="--kc:${CC[dcomp].col}"></div>
+  <p class="sec">Ubicación que decide el equipo de ${CC[dcomp].s}</p>
+  ${MX.map(m=>`<label>${m.tab}<select data-f="${K(dcomp,m.k)}"${ro}>${opt('','Sin ubicar')}${m.cells.map(c=>opt(c.id,c.n)).join('')}</select></label>`).join('')}
+  <label>Razón de la ubicación y evidencia<textarea data-f="${K(dcomp,'razon')}"${ro} placeholder="¿Qué decide, qué recursos tiene, qué evidencia lo respalda?"></textarea></label>
+  <label>Estrategia y siguiente paso para la hoja de ruta<textarea data-f="${K(dcomp,'next')}"${ro} placeholder="Qué, quién y para cuándo"></textarea></label>
+  <p class="sec">En los otros componentes</p><div class="other" id="dOther"></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="csOut"${ro}>Este actor no aplica a ${CC[dcomp].s}</button></div>${datos}${notesBox}`)+'</div>';
+ okAt[id]=0;errAt[id]=0;
+ dr.hidden=false;scrim.hidden=false;fillDrawer();saveUi();$('#dClose').focus()}
+function closeDrawer(){flushAll();dr.hidden=true;scrim.hidden=true;const id=cur;cur=null;document.querySelector(`.chip[data-id="${CSS.escape(id||'')}"]`)?.focus()}
+function ago(t){if(!t)return '';const s=(Date.now()-t)/1000;if(s<60)return 'hace un momento';if(s<3600)return `hace ${Math.round(s/60)} min`;if(s<86400)return `hace ${Math.round(s/3600)} h`;return new Date(t).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'})}
+const who=id=>id?(id===uid?'ti':(names[id]||'alguien del equipo')):'';
+async function resolve(ids){
+ if(!user||!user.profiles)return;const need=[...new Set(ids)].filter(i=>i&&!(i in names)&&!pend.has(i));if(!need.length)return;
+ need.forEach(i=>pend.add(i));
+ try{const ps=await user.profiles(need);need.forEach(i=>{names[i]=(ps&&ps[i]&&ps[i].name)||'alguien del equipo'})}catch{need.forEach(i=>names[i]='alguien del equipo')}
+ need.forEach(i=>pend.delete(i));if(cur)fillDrawer()}
+function fillDrawer(){
+ if(!cur||dr.hidden)return;const a=actors.get(cur);
+ if(!a){if(loaded){closeDrawer();toast('Este actor fue eliminado.')}return}
+ $('#dT').textContent=a.n||'Actor';
+ const ts=dr.querySelector('select[data-f="tipo"]');
+ if(ts&&a.tipo&&![...ts.options].some(o=>o.value===a.tipo))ts.add(new Option(a.tipo,a.tipo),ts.options[ts.options.length-1]);
+ dr.querySelectorAll('[data-f]').forEach(el=>{if(el===document.activeElement)return;if(el===ts&&!$('#dTo').hidden)return;if(typing[cur+'|'+el.dataset.f])return;const v=a[el.dataset.f];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+ const ms=members(a);
+ dr.querySelectorAll('[data-cs]').forEach(el=>{if(el!==document.activeElement)el.checked=ms.includes(el.dataset.cs)});
+ $('#dMeta').textContent=a.at?`Última edición ${ago(a.at)}${a.by?' por '+who(a.by):''}.`:'';
+ const kb=$('#dKiss');
+ if(kb){const k=kp(a,dcomp);const ro=!canWrite||!db;
+  kb.innerHTML=k?`<dl>${k.orig?`<dt>Calificación original</dt><dd>${esc(k.orig)}</dd>`:''}<dt>Cuadrante sugerido en Influencia × Potencial</dt><dd><strong>${esc(cellOf(MX[0],k.p1)?.n||'Sin sugerencia')}</strong>${k.pri?' · prioritario':''}</dd>${k.razon?`<dt>Por qué</dt><dd>${esc(k.razon)}</dd>`:''}${k.next?`<dt>Siguiente paso del plan</dt><dd>${esc(k.next)}</dd>`:''}${k.ref?`<dt>Acciones del KISS</dt><dd>${esc(k.ref)}</dd>`:''}</dl><p class="meta">Es un punto de partida: el equipo decide la ubicación con su propia evidencia.</p><div class="row"><button class="btn" type="button" id="kUse"${ro?' disabled':''}>Usar esta propuesta</button></div>`
+   :`<p class="meta">Este actor no aparece en ${esc(CC[dcomp].src)}. Si el equipo decide que sí aplica a ${CC[dcomp].s}, ubíquenlo con su propia evidencia; si no, usen el botón «Este actor no aplica».</p>`}
+ const ot=$('#dOther');
+ if(ot){const others=ms.filter(c=>c!==dcomp);ot.innerHTML=others.length?others.map(c=>`<div>${badge(c)} ${plList(a,c).map(esc).join(' · ')||'Sin ubicar todavía'}</div>`).join(''):'Ningún otro componente trabaja con este actor.'}
+ const cm=$('#dCmp');
+ if(cm)cm.innerHTML=ms.length?`<table class="cmp"><thead><tr><th>Matriz</th>${ms.map(c=>`<th>${badge(c)}</th>`).join('')}</tr></thead><tbody>${MX.map(m=>`<tr${diffIn(a,m)?' class="dif"':''}><td>${m.tab}</td>${ms.map(c=>`<td>${esc(cellOf(m,a[K(c,m.k)])?.n||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>${ms.map(c=>a[K(c,'next')]?`<p class="meta" style="margin-top:8px">${badge(c)} Siguiente paso: ${esc(a[K(c,'next')])}</p>`:'').join('')}`:'<p class="meta">Este actor no está asignado a ningún componente. Márcalo abajo en «Participa en».</p>';
+ const ns=notes.filter(n=>n.a===cur).sort((x,y)=>(x.at||0)-(y.at||0));
+ $('#dNotes').innerHTML=ns.length?ns.map(n=>`<div class="ni"><div>${CC[n.c]?badge(n.c):''}<span>${esc(who(n.by)||'alguien del equipo')} · ${esc(ago(n.at))}</span>${n.by&&n.by===uid?`<button type="button" data-del="${esc(n.id)}">Borrar</button>`:''}</div><p>${esc(n.t)}</p></div>`).join(''):'<p class="meta">Sin notas todavía.</p>';
+ resolve([a.by,...ns.map(n=>n.by)])}
+dr.addEventListener('change',e=>{
+ const el=e.target;if(!cur)return;
+ if(el.dataset.cs){const a=actors.get(cur);if(!a)return;const s=new Set(members(a));el.checked?s.add(el.dataset.cs):s.delete(el.dataset.cs);setField(cur,'cs',COMPS.map(c=>c.id).filter(c=>s.has(c)),false);return}
+ if(el.id==='dTx'){const v=el.value.trim();if(v){$('#dTo').hidden=true;el.value='';setField(cur,'tipo',v,false)}return}
+ if(el.dataset.f==='tipo'){const n=el.value==='__new';$('#dTo').hidden=!n;if(n){$('#dTx').focus();return}}
+ const f=el.dataset.f;if(!f)return;
+ const tk=cur+'|'+f;if(typing[tk]){clearTimeout(typing[tk].t);delete typing[tk]}
+ let v=el.type==='checkbox'?el.checked:el.value.trim();
+ if(el.type!=='checkbox'&&!v)v=null;
+ if(f==='n'&&!v){el.value=actors.get(cur)?.n||'';return}
+ setField(cur,f,v,/(^|_)p\d$/.test(f))});
+/* autosave while typing */
+dr.addEventListener('input',e=>{
+ const el=e.target,f=el.dataset.f;
+ if(!f||!cur||el.tagName==='SELECT'||el.type==='checkbox'||!db||!canWrite)return;
+ const k=cur+'|'+f;clearTimeout(typing[k]?.t);
+ typing[k]={id:cur,f,el,t:setTimeout(()=>commitTyping(k),900)};saveUi()});
+function commitTyping(k){
+ const p=typing[k];if(!p)return;clearTimeout(p.t);delete typing[k];
+ const v=p.el.value.trim()||null;
+ if(p.f==='n'&&!v){saveUi();return}
+ setField(p.id,p.f,v,false);saveUi()}
+function flushAll(){Object.keys(typing).forEach(commitTyping)}
+addEventListener('pagehide',flushAll);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
+function saveUi(){
+ const el=$('#dSave');if(!el||!cur||dr.hidden)return;
+ if(!db||!canWrite){el.textContent='';return}
+ const busy=Object.values(typing).some(t=>t.id===cur)||(inflight[cur]||0)>0;
+ el.textContent=busy?'Guardando…':errAt[cur]?'No se pudo guardar el último cambio':okAt[cur]?'Guardado ✓':'Los cambios se guardan solos'}
+function tryClose(){
+ const t=$('#nTxt');
+ if(t&&t.value.trim()){toast('Tu nota todavía no se agregó: presiona «Agregar nota» o bórrala para cerrar la ficha.');t.focus();return}
+ closeDrawer()}
+dr.addEventListener('click',async e=>{
+ if(e.target.id==='dClose')return tryClose();
+ if(e.target.id==='kUse'){
+  const a=actors.get(cur),k=a&&kp(a,dcomp);if(!k)return;
+  const patch={},kept=[];
+  const pk=K(dcomp,'p1');
+  if(k.p1&&a[pk]!==k.p1){undo.push({id:cur,k:pk,prev:a[pk]??null});if(undo.length>50)undo.shift();patch[pk]=k.p1}
+  if(k.pri&&!a[K(dcomp,'pri')])patch[K(dcomp,'pri')]=true;
+  for(const f of ['razon','next']){const fk=K(dcomp,f);if(!k[f])continue;if(a[fk])kept.push(f==='razon'?'la razón':'el siguiente paso');else patch[fk]=k[f]}
+  if(!Object.keys(patch).length){toast('La ficha ya tiene esta propuesta.');return}
+  Object.assign(a,patch);render();fillDrawer();save(cur,patch);
+  toast(kept.length?`Propuesta aplicada. No se reemplazó ${kept.join(' ni ')} porque ya tenía texto del equipo.`:'Propuesta aplicada: revísenla y ajústenla con el grupo.');return}
+ if(e.target.id==='csOut'){
+  const a=actors.get(cur);if(!a)return;const n=a.n,c=dcomp;
+  setField(cur,'cs',members(a).filter(x=>x!==c),false);closeDrawer();toast(`«${n}» ya no aparece en ${CC[c].s}. Para volver a incluirlo, usa «Incluir actor en este componente…» en la bandeja.`);return}
+ if(e.target.id==='nAdd'){
+  const t=$('#nTxt').value.trim();if(!t||!db)return;
+  e.target.disabled=true;
+  try{await db.collection('notes').add({a:cur,t,c:dcomp==='general'?null:dcomp,by:uid||null,at:Date.now()});$('#nTxt').value=''}catch(err){fail(err)}
+  e.target.disabled=false;return}
+ const dn=e.target.dataset.del;
+ if(dn){try{await db.doc('notes/'+dn).delete()}catch(err){fail(err)}return}
+ if(e.target.id==='dDel'){$('#delTxt').textContent=`Se borrará «${actors.get(cur)?.n||''}» de todos los componentes, con sus notas, para todo el equipo. No se puede deshacer.`;$('#dlgDel').showModal()}});
+scrim.addEventListener('click',tryClose);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!dr.hidden&&!document.querySelector('dialog[open]'))tryClose();
+ const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing&&undo.length){e.preventDefault();doUndo()}});
+
+/* ---------- dialogs ---------- */
+$('#aT').addEventListener('change',e=>{const n=e.target.value==='__new';$('#aTo').hidden=!n;if(n)$('#aTx').focus()});
+$('#add').addEventListener('click',()=>{$('#fAdd').reset();$('#aT').innerHTML=tipoOpts('Elegir…');$('#aTo').hidden=true;$('#aCs').innerHTML=COMPS.map(c=>`<label><input type="checkbox" value="${c.id}"${c.id===comp?' checked':''}> ${c.s}</label>`).join('');$('#dlgAdd').showModal();$('#aN').focus()});
+$('#aX').addEventListener('click',()=>$('#dlgAdd').close());
+$('#fAdd').addEventListener('submit',async e=>{
+ e.preventDefault();const n=$('#aN').value.trim();if(!n||!db)return;
+ const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const o=Math.max(0,...[...actors.values()].map(a=>a.o||0))+1;
+ const cs=[...$('#aCs').querySelectorAll('input:checked')].map(i=>i.value);
+ const tv=$('#aT').value==='__new'?$('#aTx').value.trim():$('#aT').value;
+ const doc={n,tipo:tv||null,cs,o,by:uid||null,at:Date.now()};
+ $('#dlgAdd').close();
+ try{await db.doc('actors/'+id).set(doc);actors.set(id,{id,...doc});render();openDrawer(id)}catch(err){fail(err)}});
+$('#dX').addEventListener('click',()=>$('#dlgDel').close());
+$('#fDel').addEventListener('submit',async e=>{
+ e.preventDefault();$('#dlgDel').close();const id=cur;if(!id||!db)return;
+ try{await db.doc('actors/'+id).delete();for(const n of notes.filter(n=>n.a===id))await db.doc('notes/'+n.id).delete();actors.delete(id);closeDrawer();render()}catch(err){fail(err)}});
+
+/* ---------- filters & export ---------- */
+$('#q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();render()});
+$('#flt').addEventListener('change',e=>{const v=e.target.value;F.p=v==='p';F.d=v==='d';F.x=v==='x';e.target.blur();render()});
+$('#comp').addEventListener('change',e=>{const v=e.target.value;e.target.blur();location.hash=`#${v}-${view==='guia'?MX[0].id:view}`});
+$('#undo').addEventListener('click',doUndo);
+function rows(){
+ const head=['Actor','Nombre completo','Tipo de actor','Componente(s) en el tablero','Municipios','Rol','Nivel','Componentes del mapeo',
+  ...COMPS.flatMap(c=>[...MX.map(m=>`${c.s} · ${m.tab}`),`${c.s} · Prioritario`,`${c.s} · Para discutir`,`${c.s} · Razón de la ubicación`,`${c.s} · Siguiente paso`,`${c.s} · Propuesta del KISS (I×P)`,`${c.s} · Acciones del KISS`]),
+  'Diferencias entre componentes','Prioritario para el proyecto','Estrategia consolidada','Observaciones','Notas del equipo'];
+ return [head,...sorted().map(a=>{const ms=members(a);return [a.n,a.full,a.tipo,a.comp,a.muni,a.rol,a.nivel,ms.map(c=>CC[c].s).join(', '),
+  ...COMPS.flatMap(c=>ms.includes(c.id)?[...MX.map(m=>cellOf(m,a[K(c.id,m.k)])?.n||''),a[K(c.id,'pri')]?'Sí':'No',a[K(c.id,'d')]?'Sí':'No',a[K(c.id,'razon')],a[K(c.id,'next')],cellOf(MX[0],kp(a,c.id)?.p1)?.n||'',kp(a,c.id)?.ref||'']:Array(MX.length+6).fill('')),
+  anyDiff(a)?'Sí':'No',a.g_pri?'Sí':'No',a.g_next,a.evid,notes.filter(n=>n.a===a.id).map(n=>(CC[n.c]?CC[n.c].s+': ':'')+n.t).join(' | ')].map(v=>v??'')})]}
+$('#exp').addEventListener('click',async()=>{
+ const csv='﻿'+rows().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}
+ if(!dl){toast('La descarga no está disponible aquí. Usa «Copiar tabla» y pégala en Excel.');return}
+ try{await dl.save({filename:'Mapeo_actores_RESURGIR.csv',data:csv});toast('Tabla exportada.')}catch(err){if(err&&err.code!=='declined')toast('No se pudo descargar. Usa «Copiar tabla».')}});
+$('#copy').addEventListener('click',async()=>{
+ const tsv=rows().map(r=>r.map(v=>String(v).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+ try{await navigator.clipboard.writeText(tsv);toast('Tabla copiada: pégala en Excel o Google Sheets.')}catch{toast('Tu navegador no permitió copiar.')}});
+
+/* ---------- data ---------- */
+async function init(){
+ const C=window.claude;if(!C||!C.use){setStatus('off');render();return}
+ const timer=setTimeout(()=>{if(!loaded&&state==='wait'){setStatus('slow');render()}},10000);
+ C.use('user').then(async u=>{user=u;if(!u)return;try{uid=await u.id()}catch{}try{const w=await u.can('data.write');if(w===false)canWrite=false}catch{}setStatus(state);render();fillDrawer()}).catch(()=>{});
+ try{db=await C.use('db')}catch{db=null}
+ if(!db){clearTimeout(timer);setStatus('off');render();return}
+ db.collection('actors').onSnapshot(s=>{
+  const prev=new Map(actors);
+  actors.clear();s.docs.forEach(d=>actors.set(d.id,{id:d.id,...d.data()}));
+  if(!s.metadata.fromCache){loaded=true;clearTimeout(timer);setStatus('on')}
+  render();fillDrawer();
+  try{noteMoves(s,prev)}catch{}},
+  ()=>{clearTimeout(timer);setStatus('err');render()});
+ db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()}));render();fillDrawer()},()=>{});
+}
+addEventListener('hashchange',route);
+route();setStatus('wait');init();
+}
+</script>
+</body>
+</html>
