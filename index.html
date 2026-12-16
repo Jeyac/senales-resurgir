@@ -86,6 +86,7 @@ p{margin:0}
 .tile:hover .go svg{transform:translateX(4px)}
 .tile.senales{--c:var(--sky)}
 .tile.mapeo{--c:var(--sun)}
+.tile.kiss{--c:var(--leaf)}
 .stripe{height:5px;border-radius:999px;margin-top:28px;background:linear-gradient(90deg,var(--navy) 0 25%,var(--sky) 25% 50%,var(--leaf) 50% 75%,var(--sun) 75% 100%)}
 .note{margin-top:14px;color:var(--muted);font-size:13.5px;max-width:80ch}
 [hidden]{display:none!important}
@@ -99,7 +100,7 @@ p{margin:0}
     <div class="plate"><img src="logo-resurgir.png?v=4" alt="Resurgir" width="220" height="61"></div>
     <div>
       <h2>Sistema MEAL · RESURGIR</h2>
-      <p class="foot">Señales de cambio y mapeo de actores en un solo lugar.</p>
+      <p class="foot">Señales de cambio, mapeo de actores y seguimiento del Plan KISS en un solo lugar.</p>
     </div>
     <label for="gate-key">Clave del equipo</label>
     <div class="field">
@@ -151,6 +152,16 @@ p{margin:0}
         <p>Ubica a los actores de cada componente (RRD, Medios de Vida, Gobernanza) en cuatro matrices y compara en la vista general dónde coinciden y dónde no.</p>
       </div>
       <div class="tags"><span class="tag">Matrices</span><span class="tag">Por componente</span><span class="tag">Tabla exportable</span></div>
+      <span class="go">Abrir <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="tile kiss" href="kiss/">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/><circle cx="18" cy="7" r="1.2"/></svg></span>
+      <div>
+        <h3>Seguimiento del Plan KISS</h3>
+        <p>Registra el avance mensual de cada tarea con su medio de verificación y revisa el tablero: curva real frente a esperado, semáforo por acción y cambio sistémico en RRD.</p>
+      </div>
+      <div class="tags"><span class="tag">Registro por tarea</span><span class="tag">Tablero</span><span class="tag">Reporte en Excel</span></div>
       <span class="go">Abrir <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
   </nav>
