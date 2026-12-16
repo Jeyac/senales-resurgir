@@ -24,5 +24,6 @@ Un solo sitio, con una sola clave de equipo, que reúne las herramientas MEAL de
 
 ## Notas
 
-- El mapa compartido en vivo del mapeo de actores usa la base de datos de claude.ai; fuera de ese entorno la página abre pero indica que no hay conexión con el mapa compartido.
+- El mapeo de actores guarda en tiempo real en una base de datos Supabase (proyecto `resurgir-meal`, tablas `actors` y `notes`): todo el equipo ve los mismos cambios al instante. Si no hay internet o la base no responde, la página usa una copia guardada en el navegador.
+- Al entrar por primera vez el mapeo pide un nombre; sirve para mostrar quién hizo cada cambio.
 - Sitio publicado con GitHub Pages desde la rama `main`.
