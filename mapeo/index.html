@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0B3D91">
 <link rel="icon" type="image/png" href="../icon-192.png?v=5">
@@ -487,7 +488,7 @@ function match(a,dif){
  if(F.q){const s=[a.n,a.full,a.tipo,a.muni,a.rol].join(' ').toLowerCase();if(!s.includes(F.q))return false}
  return true}
 const nCount=id=>notes.filter(n=>n.a===id).length;
-const firstName=id=>(names[id]&&names[id]!=='alguien del equipo')?names[id].split(' ')[0]:'Alguien';
+const firstName=id=>{const n=names[id]||(uid&&id&&id!==uid&&!/^[a-z0-9]{20,}$/i.test(id)?id:'');return n&&n!=='alguien del equipo'?n.split(' ')[0]:'Alguien'};
 const badge=c=>`<span class="cb" style="background:${CC[c].col}">${CC[c].s}</span>`;
 function chip(a,o={}){
  const k=nCount(a.id);const fl=flash[a.id]&&flash[a.id].until>Date.now()?flash[a.id]:null;const d=isDisc(a);
@@ -684,7 +685,7 @@ function openDrawer(id){
  dr.hidden=false;scrim.hidden=false;fillDrawer();saveUi();$('#dClose').focus()}
 function closeDrawer(){flushAll();dr.hidden=true;scrim.hidden=true;const id=cur;cur=null;document.querySelector(`.chip[data-id="${CSS.escape(id||'')}"]`)?.focus()}
 function ago(t){if(!t)return '';const s=(Date.now()-t)/1000;if(s<60)return 'hace un momento';if(s<3600)return `hace ${Math.round(s/60)} min`;if(s<86400)return `hace ${Math.round(s/3600)} h`;return new Date(t).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'})}
-const who=id=>id?(id===uid?'ti':(names[id]||'alguien del equipo')):'';
+const who=id=>id?(id===uid?'ti':(names[id]||(/^[a-z0-9]{20,}$/i.test(id)?'alguien del equipo':id))):'';
 async function resolve(ids){
  if(!user||!user.profiles)return;const need=[...new Set(ids)].filter(i=>i&&!(i in names)&&!pend.has(i));if(!need.length)return;
  need.forEach(i=>pend.add(i));
@@ -837,12 +838,60 @@ function localDb(){
    set:async d=>{st[col][id]={...d};emit(col)},
    delete:async()=>{delete st[col][id];emit(col)}}}}}
 function dlBlob(name,text){const b=new Blob([text],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+/* Mapa compartido en tiempo real (Supabase): todo el equipo ve y guarda lo mismo. */
+const SB_URL='https://mzowzdipgvwmuwzmnthh.supabase.co';
+const SB_KEY='sb_publishable_Aw_VKHwPkLgtbZOh5R9q_g_xShiI4C8';
+function remoteDb(sb,onLive,onErr){
+ const cache={actors:new Map(),notes:new Map()},subs={actors:[],notes:[]},ready={};
+ const mk=(id,d)=>({id,data:()=>({...d})});
+ const snap=(col,ch)=>({metadata:{fromCache:false,hasPendingWrites:false},docs:[...cache[col]].map(([id,d])=>mk(id,d)),docChanges:ch?()=>ch:undefined});
+ const emit=(col,ch)=>subs[col].forEach(cb=>cb(snap(col,ch)));
+ async function load(col){const{data,error}=await sb.from(col).select('id,data');if(error)throw error;cache[col]=new Map(data.map(r=>[r.id,r.data||{}]));ready[col]=true}
+ const chan=sb.channel('mapeo-live');
+ for(const col of ['actors','notes'])chan.on('postgres_changes',{event:'*',schema:'public',table:col},p=>{
+  if(!ready[col])return;
+  if(p.eventType==='DELETE'){const id=p.old&&p.old.id;if(id){cache[col].delete(id);emit(col,[{type:'removed',doc:mk(id,{})}])}return}
+  const id=p.new.id,was=cache[col].has(id);cache[col].set(id,p.new.data||{});emit(col,[{type:was?'modified':'added',doc:mk(id,p.new.data||{})}])});
+ let live=false;
+ chan.subscribe(async st=>{
+  if(st==='SUBSCRIBED'){try{await Promise.all(['actors','notes'].map(load));emit('actors');emit('notes');live=true;onLive()}catch(e){onErr(e)}}
+  else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){if(!live)onErr(st)}});
+ const split=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+ const chk=({error})=>{if(error)throw error};
+ return{
+  collection:col=>({
+   onSnapshot:cb=>{subs[col].push(cb);if(ready[col])setTimeout(()=>cb(snap(col)),0);return()=>{}},
+   add:async d=>{const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);chk(await sb.from(col).insert({id,data:d}));return{id}}}),
+  doc:p=>{const[col,id]=split(p);return{
+   update:async patch=>{chk(await sb.rpc('patch_doc',{p_table:col,p_id:id,p_patch:patch}))},
+   set:async d=>{chk(await sb.from(col).upsert({id,data:d}))},
+   delete:async()=>{chk(await sb.from(col).delete().eq('id',id))}}}}}
+function askName(){return new Promise(res=>{
+ let n='';try{n=localStorage.getItem('mapeo-nombre')||''}catch{}
+ if(n)return res(n);
+ const d=document.createElement('dialog');
+ d.innerHTML='<form method="dialog"><h2 style="margin:0 0 6px">¿Cómo te llamas?</h2><p class="meta" style="margin:0 0 12px">Así el equipo verá quién hizo cada cambio en el mapa.</p><label>Nombre<input id="nmIn" maxlength="40" required autocomplete="name" placeholder="Tu nombre"></label><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn pri" type="submit">Continuar</button></div></form>';
+ document.body.appendChild(d);
+ d.addEventListener('cancel',e=>e.preventDefault());
+ d.addEventListener('close',()=>{const v=(d.querySelector('#nmIn').value||'').trim().slice(0,40)||'Alguien del equipo';try{localStorage.setItem('mapeo-nombre',v)}catch{}d.remove();res(v)});
+ d.showModal();setTimeout(()=>d.querySelector('#nmIn').focus(),50)})}
+function useLocal(){
+ db=localDb();uid='local';names.local='ti';loaded=true;setStatus('local');
+ db.collection('actors').onSnapshot(s=>{actors.clear();s.docs.forEach(d=>actors.set(d.id,{id:d.id,...d.data()}));render();fillDrawer()});
+ db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()}));render();fillDrawer()})}
 async function init(){
  const C=window.claude;
  if(!C||!C.use){
-  db=localDb();uid='local';names.local='ti';loaded=true;setStatus('local');
-  db.collection('actors').onSnapshot(s=>{actors.clear();s.docs.forEach(d=>actors.set(d.id,{id:d.id,...d.data()}));render();fillDrawer()});
-  db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()}));render();fillDrawer()});
+  const S=window.supabase;
+  if(!S||!S.createClient||!navigator.onLine){useLocal();return}
+  if(document.body.classList.contains('locked'))await new Promise(r=>document.addEventListener('resurgir:unlocked',r,{once:true}));
+  uid=await askName();
+  const sb=S.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:10}}});
+  const timer=setTimeout(()=>{if(!loaded){setStatus('slow');render()}},10000);
+  const rdb=remoteDb(sb,()=>{clearTimeout(timer);loaded=true;setStatus('on');render()},()=>{clearTimeout(timer);if(!loaded){db=null;toast('No se pudo conectar con el mapa compartido; se usa la copia de este dispositivo.');useLocal()}else{setStatus('err');render()}});
+  db=rdb;render();
+  rdb.collection('actors').onSnapshot(s=>{if(db!==rdb)return;const prev=new Map(actors);actors.clear();s.docs.forEach(d=>actors.set(d.id,{id:d.id,...d.data()}));render();fillDrawer();try{noteMoves(s,prev)}catch{}});
+  rdb.collection('notes').onSnapshot(s=>{if(db!==rdb)return;notes=s.docs.map(d=>({id:d.id,...d.data()}));render();fillDrawer()});
   return}
  const timer=setTimeout(()=>{if(!loaded&&state==='wait'){setStatus('slow');render()}},10000);
  C.use('user').then(async u=>{user=u;if(!u)return;try{uid=await u.id()}catch{}try{const w=await u.can('data.write');if(w===false)canWrite=false}catch{}setStatus(state);render();fillDrawer()}).catch(()=>{});
